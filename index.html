@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>repo-xray — Instant GitHub Repository Architecture &amp; Health Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: false, theme: "dark" });
+    window.__mermaid = mermaid;
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+        repo-xray
+      </span>
+      <span class="tagline">Browser-only GitHub architecture and health analyzer</span>
+    </div>
+    <button id="tokenBtn" class="btn btn-ghost" type="button">GitHub Token</button>
+  </header>
+
+  <main class="container">
+    <section class="search-panel">
+      <form id="analyzeForm" class="search-form">
+        <input
+          id="repoInput"
+          type="text"
+          placeholder="owner/repo or GitHub URL"
+          value="fastapi/fastapi"
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" type="submit">Analyze</button>
+      </form>
+      <div class="samples">
+        <span>Try:</span>
+        <button class="chip" data-repo="fastapi/fastapi" type="button">fastapi/fastapi</button>
+        <button class="chip" data-repo="vitejs/vite" type="button">vitejs/vite</button>
+        <button class="chip" data-repo="aniru-dh21/snap-validate" type="button">aniru-dh21/snap-validate</button>
+      </div>
+      <div id="tokenDrawer" class="token-drawer hidden">
+        <input id="tokenInput" type="password" placeholder="Optional ghp_... token (stored only in your browser localStorage)" />
+        <button id="saveTokenBtn" class="btn btn-secondary" type="button">Save</button>
+        <button id="clearTokenBtn" class="btn btn-ghost" type="button">Clear</button>
+      </div>
+      <div id="statusMsg" class="status hidden"></div>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <div class="repo-header card">
+        <div>
+          <h1 id="repoTitle"></h1>
+          <p id="repoDesc" class="muted"></p>
+          <div id="stackPills" class="pills"></div>
+        </div>
+        <div class="header-actions">
+          <div class="stats-row" id="repoStats"></div>
+          <div class="btn-row">
+            <button id="copyBriefBtn" class="btn btn-secondary" type="button">Copy AI Brief (.md)</button>
+            <button id="copyMermaidBtn" class="btn btn-ghost" type="button">Copy Mermaid</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Directory breakdown</h2>
+          <div id="folderBars" class="bars"></div>
+        </div>
+        <div class="card">
+          <h2>File roles and health</h2>
+          <div id="rolePills" class="role-grid"></div>
+          <ul id="healthList" class="health-list"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Architecture diagram</h2>
+        <div id="mermaidContainer" class="mermaid-box"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Largest files</h2>
+          <ul id="largestList" class="file-list"></ul>
+        </div>
+        <div class="card">
+          <h2>Top contributors</h2>
+          <div id="contributorsGrid" class="contrib-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Runs 100% in your browser via the GitHub REST API &middot; <a href="https://github.com/5UM-4N/repo-xray" target="_blank" rel="noreferrer">Source on GitHub</a></span>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
