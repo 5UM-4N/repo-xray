@@ -76,7 +76,10 @@ async function analyzeRepo(rawInput) {
     const mermaidSrc = buildMermaidDiagram(repoMeta, summary);
     const health = computeHealthChecks(repoMeta, summary);
     currentMermaid = mermaidSrc;
-    currentBrief = buildMarkdownBrief(repoMeta, summary, mermaidSrc);
+    currentBrief = buildMarkdownBrief(repoMeta, summary, mermaidSrc, {
+      branch,
+      commitSha: treeData.sha || "",
+    });
 
     renderDashboard(repoMeta, summary, health, contributors, mermaidSrc);
     setStatus("");

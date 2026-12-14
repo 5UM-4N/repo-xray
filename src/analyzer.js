@@ -99,14 +99,14 @@ export function buildMermaidDiagram(repoMeta, summary) {
 
   const lines = ["flowchart TD", `  ROOT["${repoName} (${summary.fileCount} files)"]`];
   if (summary.stack.length) {
-    lines.push(`  STACK["Stack: ${summary.stack.slice(0, 4).join(", ")}"]`);
-    lines.push("  ROOT --> STACK");
+    lines.push(`  STACK["Stack (inferred): ${summary.stack.slice(0, 4).join(", ")}"]`);
+    lines.push("  ROOT -. inferred .-> STACK");
   }
   topDirs.forEach((dir, idx) => {
     const id = `D${idx}`;
     const safeName = dir.name.replace(/"/g, "'");
     lines.push(`  ${id}["${safeName} (${dir.files} files)"]`);
-    lines.push(`  ROOT --> ${id}`);
+    lines.push(`  ROOT -. layout .-> ${id}`);
   });
   return lines.join("\n");
 }
@@ -127,8 +127,10 @@ export function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function buildMarkdownBrief(repoMeta, summary, mermaid) {
+export function buildMarkdownBrief(repoMeta, summary, mermaid, scanInfo = {}) {
   const fullName = repoMeta.full_name || `${repoMeta.owner?.login}/${repoMeta.name}`;
+  const branch = scanInfo.branch || repoMeta.default_branch || "main";
+  const commitSha = scanInfo.commitSha ? ` (\`${scanInfo.commitSha.slice(0, 7)}\`)` : "";
   const topFolders = summary.folders
     .slice(0, 8)
     .map((f) => `- \`${f.name}\`: ${f.files} files (${formatBytes(f.bytes)})`)
@@ -139,6 +141,7 @@ export function buildMarkdownBrief(repoMeta, summary, mermaid) {
     "",
     repoMeta.description ? `> ${repoMeta.description}` : "",
     "",
+    `- **Scanned Snapshot:** \`${branch}\`${commitSha}`,
     `- **Stars:** ${repoMeta.stargazers_count ?? 0} | **Forks:** ${repoMeta.forks_count ?? 0} | **Open Issues:** ${repoMeta.open_issues_count ?? 0}`,
     `- **Default Branch:** \`${repoMeta.default_branch || "main"}\` | **License:** ${repoMeta.license?.spdx_id || "None"}`,
     `- **Detected Stack:** ${summary.stack.join(", ") || "Unknown"}`,
