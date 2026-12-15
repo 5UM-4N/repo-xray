@@ -46,7 +46,15 @@ async function ghFetch(path) {
   const token = localStorage.getItem(STORAGE_KEY);
   if (token) headers.Authorization = `token ${token}`;
 
-  const res = await fetch(`https://api.github.com${path}`, { headers });
+  let res = await fetch(`https://api.github.com${path}`, { headers });
+  if (res.status === 401 && token) {
+    localStorage.removeItem(STORAGE_KEY);
+    delete headers.Authorization;
+    res = await fetch(`https://api.github.com${path}`, { headers });
+    if (res.ok) {
+      setStatus("Saved GitHub token was invalid or expired — cleared and retried anonymously.");
+    }
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.message || `GitHub API error (${res.status})`);
@@ -79,10 +87,15 @@ async function analyzeRepo(rawInput) {
     currentBrief = buildMarkdownBrief(repoMeta, summary, mermaidSrc, {
       branch,
       commitSha: treeData.sha || "",
+      truncated: Boolean(treeData.truncated),
     });
 
     renderDashboard(repoMeta, summary, health, contributors, mermaidSrc);
-    setStatus("");
+    if (treeData.truncated) {
+      setStatus("Partial tree: GitHub API truncated this large repository's file tree.");
+    } else {
+      setStatus("");
+    }
     els.dashboard.classList.remove("hidden");
   } catch (err) {
     setStatus(err.message, true);

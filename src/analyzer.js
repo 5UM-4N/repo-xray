@@ -114,7 +114,14 @@ export function buildMermaidDiagram(repoMeta, summary) {
 export function computeHealthChecks(repoMeta, summary) {
   return [
     { label: "README present", ok: summary.largestFiles.some((f) => /^readme/i.test(f.path)) || summary.roles.docs > 0 },
-    { label: "License configured", ok: Boolean(repoMeta.license && repoMeta.license.spdx_id !== "NOASSERTION") },
+    {
+      label: "License configured",
+      ok: Boolean(
+        (repoMeta.license && repoMeta.license.spdx_id !== "NOASSERTION") ||
+          summary.folders.some((f) => /^licen[cs]es?\/?$/i.test(f.name)) ||
+          summary.largestFiles.some((f) => /^(licen[cs]e|copying)/i.test(f.path))
+      ),
+    },
     { label: "Automated tests", ok: summary.roles.tests > 0 },
     { label: "CI workflows", ok: summary.roles.ci > 0 },
     { label: "Active (not archived)", ok: !repoMeta.archived },
@@ -142,6 +149,7 @@ export function buildMarkdownBrief(repoMeta, summary, mermaid, scanInfo = {}) {
     repoMeta.description ? `> ${repoMeta.description}` : "",
     "",
     `- **Scanned Snapshot:** \`${branch}\`${commitSha}`,
+    scanInfo.truncated ? "- **Warning:** Partial tree (GitHub API truncated large repository tree)" : "",
     `- **Stars:** ${repoMeta.stargazers_count ?? 0} | **Forks:** ${repoMeta.forks_count ?? 0} | **Open Issues:** ${repoMeta.open_issues_count ?? 0}`,
     `- **Default Branch:** \`${repoMeta.default_branch || "main"}\` | **License:** ${repoMeta.license?.spdx_id || "None"}`,
     `- **Detected Stack:** ${summary.stack.join(", ") || "Unknown"}`,
